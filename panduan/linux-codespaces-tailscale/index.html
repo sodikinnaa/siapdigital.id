@@ -196,16 +196,16 @@ status() {
     sed -n 's/.*"BackendState": *"\([^"]*\)".*/\1/p' | head -n 1
 }
 
-# Beri waktu Tailscale untuk menyala dan login dengan TS_AUTH_KEY.
-for _ in $(seq 30); do
+# Beri waktu Tailscale untuk menyala.
+for i in $(seq 30); do
   s="$(status)"
   [ "$s" = "Running" ] &amp;&amp; break
-  [ "$s" = "NeedsLogin" ] &amp;&amp; [ -z "$TS_AUTH_KEY" ] &amp;&amp; break
+  [ "$s" = "NeedsLogin" ] &amp;&amp; [ "$i" -ge 5 ] &amp;&amp; break
   sleep 1
 done
 
-# Belum tersambung, tapi ada kunci: coba login sekali lagi.
-if [ "$(status)" != "Running" ] &amp;&amp; [ -n "$TS_AUTH_KEY" ]; then
+# Belum login, tapi ada kunci: login otomatis.
+if [ "$(status)" = "NeedsLogin" ] &amp;&amp; [ -n "$TS_AUTH_KEY" ]; then
   sudo tailscale up --reset --ssh --hostname="$NAMA" --timeout=30s --auth-key="$TS_AUTH_KEY"
 fi
 
@@ -433,12 +433,10 @@ sudo whoami</code></pre>
             <div class="guide-text">
               <span class="step-no" aria-hidden="true">15</span>
               <h3>Memasang aplikasi dan mengatur proses</h3>
-              <pre class="code-block" data-copy="Terminal"><code># Pasang aplikasi dengan apt
-sudo apt-get update
-sudo apt-get install -y figlet
-figlet "LINUX"
-
-# Jalankan proses di belakang layar, lihat, lalu hentikan
+              <p>Pasang aplikasi dengan <code>apt</code>. Tanda <code>&amp;&amp;</code> menjalankan perintah berikutnya hanya jika yang sebelumnya berhasil.</p>
+              <pre class="code-block" data-copy="Terminal"><code>sudo apt-get update &amp;&amp; sudo apt-get install -y figlet &amp;&amp; figlet "LINUX"</code></pre>
+              <p>Setelah selesai, coba atur proses yang berjalan di belakang layar.</p>
+              <pre class="code-block" data-copy="Terminal"><code># Jalankan proses di belakang layar, lihat, lalu hentikan
 sleep 300 &amp;
 ps -p $!
 kill $!</code></pre>

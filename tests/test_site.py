@@ -830,7 +830,7 @@ class LinuxTutorialTests(unittest.TestCase):
         # Di Windows, "bash" bisa berarti peluncur WSL.
         if not bash or os.name == "nt":
             self.skipTest("bash tidak tersedia")
-        for i in (1, 2, 4, 5, 6, 7, 8, 9):
+        for i in (1, 2, 4, 5, 6, 7, 8, 9, 10):
             with self.subTest(snippet=i):
                 r = subprocess.run([bash, "-n"], input=self.code[i], text=True, capture_output=True)
                 self.assertEqual(r.returncode, 0, r.stderr)
@@ -842,9 +842,16 @@ class LinuxTutorialTests(unittest.TestCase):
         self.assertEqual(len(plain), 1)
         self.assertIn("100.x.y.z", plain[0])
         labels = [a["data-copy"] for t, a in self.page.tags if t == "pre" and "data-copy" in a]
-        self.assertEqual(len(labels), 9)
+        self.assertEqual(len(labels), 10)
         self.assertTrue(all(labels))
         self.assertIn("<code data-copy>TS_AUTH_KEY</code>", self.html)
+
+    def test_sudo_is_never_followed_by_more_commands(self):
+        # Saat blok ditempel sekaligus, sudo dapat menelan baris setelahnya.
+        for i in (4, 5, 6, 7, 8, 9, 10):
+            lines = [l for l in self.code[i].splitlines() if l.strip()]
+            with self.subTest(snippet=i):
+                self.assertFalse([l for l in lines[:-1] if l.startswith("sudo ")])
 
     def test_copy_js_static_safety(self):
         js = (ROOT / "assets/js/copy.js").read_text(encoding="utf-8")
