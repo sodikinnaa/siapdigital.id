@@ -3,6 +3,7 @@
 import hashlib
 import json
 import math
+import os
 import unicodedata
 import posixpath
 import re
@@ -30,6 +31,7 @@ PAGES = [
     "panduan/remotion-reelforge/prompt-claude/index.html",
     "panduan/hermes-agent/index.html",
     "panduan/windows-cloud-lab/index.html",
+    "panduan/linux-codespaces-tailscale/index.html",
 ]
 
 # Target navigasi utama (relatif terhadap root) dan halaman yang seharusnya aria-current.
@@ -48,6 +50,7 @@ NAV_CURRENT = {
     "panduan/remotion-reelforge/prompt-claude/index.html": "panduan/index.html",
     "panduan/hermes-agent/index.html": "panduan/index.html",
     "panduan/windows-cloud-lab/index.html": "panduan/index.html",
+    "panduan/linux-codespaces-tailscale/index.html": "panduan/index.html",
 }
 
 WEB_URL = "https://eduquest.siapdigital.id/"
@@ -117,7 +120,19 @@ WINLAB_SERVICE_URLS = {
     "https://login.tailscale.com/",
     "https://tailscale.com/download",
 }
-ALLOWED_EXTERNAL = REMOTION_SERVICE_URLS | HERMES_SERVICE_URLS | WINLAB_SERVICE_URLS | {
+LINUX_PAGE = "panduan/linux-codespaces-tailscale/index.html"
+LINUX_COVER = "assets/img/panduan/linux-codespaces-tailscale/sampul-linux-codespaces-tailscale.jpg"
+LINUX_SERVICE_URLS = {
+    "https://github.com/",
+    "https://github.com/new",
+    "https://github.com/codespaces",
+    "https://github.com/settings/codespaces",
+    "https://login.tailscale.com/",
+    "https://login.tailscale.com/admin/settings/keys",
+    "https://login.tailscale.com/admin/machines",
+    "https://tailscale.com/download",
+}
+ALLOWED_EXTERNAL = REMOTION_SERVICE_URLS | HERMES_SERVICE_URLS | WINLAB_SERVICE_URLS | LINUX_SERVICE_URLS | {
     COLAB_NOTEBOOK_URL,
     "https://github.com/sodikinnaa/siapdigital.id/issues",
     GOOGLE_TRANSFER_URL,
@@ -777,8 +792,109 @@ class WinlabTutorialTests(unittest.TestCase):
         self.assertEqual(self.html.count('class="callout warn"'), 4)
 
 
+class LinuxTutorialTests(unittest.TestCase):
+    def setUp(self):
+        self.page = parse(LINUX_PAGE)
+        self.html = (ROOT / LINUX_PAGE).read_text(encoding="utf-8")
+        self.code = [html_unescape(c) for c in
+                     re.findall(r'<pre class="code-block"[^>]*><code>(.*?)</code></pre>', self.html, re.S)]
+
+    def meta(self, key):
+        return [a.get("content") for t, a in self.page.tags
+                if t == "meta" and (a.get("property") == key or a.get("name") == key)]
+
+    def test_numbered_steps_in_seven_sections(self):
+        for n in range(1, 17):
+            with self.subTest(step=n):
+                self.assertIn(f"langkah-{n}", self.page.ids)
+        self.assertNotIn("langkah-17", self.page.ids)
+        toc = [a.get("href", "") for t, a in self.page.tags if t == "a"]
+        for sec in ("repository", "auth-key", "secret", "nyalakan", "ssh", "latihan", "matikan"):
+            with self.subTest(section=sec):
+                self.assertIn(sec, self.page.ids)
+                self.assertIn("#" + sec, toc)
+
+    def test_devcontainer_snippet_is_valid_and_starts_script(self):
+        config = json.loads(self.code[0])
+        self.assertIn("ghcr.io/tailscale/codespace/tailscale", config["features"])
+        self.assertEqual(config["postStartCommand"], "bash .devcontainer/hubungkan.sh")
+        for path in (".devcontainer/devcontainer.json", ".devcontainer/hubungkan.sh"):
+            with self.subTest(path=path):
+                self.assertIn(f"<code data-copy>{path}</code>", self.html)
+        # Nama secret di langkah harus sama dengan yang dibaca script.
+        self.assertIn("<code>TS_AUTH_KEY</code>", self.html)
+        self.assertIn("$TS_AUTH_KEY", self.code[1])
+
+    def test_shell_snippets_parse(self):
+        bash = shutil.which("bash")
+        # Di Windows, "bash" bisa berarti peluncur WSL.
+        if not bash or os.name == "nt":
+            self.skipTest("bash tidak tersedia")
+        for i in (1, 2, 4, 5, 6, 7, 8, 9, 10):
+            with self.subTest(snippet=i):
+                r = subprocess.run([bash, "-n"], input=self.code[i], text=True, capture_output=True)
+                self.assertEqual(r.returncode, 0, r.stderr)
+
+    def test_everything_to_copy_has_a_copy_button(self):
+        self.assertTrue(any(s.endswith("copy.js") for s in self.page.scripts))
+        # Semua blok kode punya label tombol, kecuali contoh hasil yang tidak untuk disalin.
+        plain = re.findall(r'<pre class="code-block"><code>(.*?)</code>', self.html, re.S)
+        self.assertEqual(len(plain), 1)
+        self.assertIn("100.x.y.z", plain[0])
+        labels = [a["data-copy"] for t, a in self.page.tags if t == "pre" and "data-copy" in a]
+        self.assertEqual(len(labels), 10)
+        self.assertTrue(all(labels))
+        self.assertIn("<code data-copy>TS_AUTH_KEY</code>", self.html)
+
+    def test_sudo_is_never_followed_by_more_commands(self):
+        # Saat blok ditempel sekaligus, sudo dapat menelan baris setelahnya.
+        for i in (4, 5, 6, 7, 8, 9, 10):
+            lines = [l for l in self.code[i].splitlines() if l.strip()]
+            with self.subTest(snippet=i):
+                self.assertFalse([l for l in lines[:-1] if l.startswith("sudo ")])
+
+    def test_copy_js_static_safety(self):
+        js = (ROOT / "assets/js/copy.js").read_text(encoding="utf-8")
+        # execCommand: cadangan saat situs dibuka lewat http:// (tanpa Clipboard API).
+        for need in ("isSecureContext", "execCommand", "aria-label", "role"):
+            with self.subTest(need=need):
+                self.assertIn(need, js)
+        for bad in ("innerHTML", "fetch(", "eval(", "localStorage"):
+            with self.subTest(bad=bad):
+                self.assertNotIn(bad, js)
+
+    def test_no_secrets_or_personal_data_in_markup(self):
+        self.assertEqual(set(re.findall(r"[\w.+-]+@[\w-]+\.[\w.]+", self.html)), {"vscode@100.x.y.z"})
+        self.assertNotRegex(self.html, r"ghp_[A-Za-z0-9]{6}|tskey-auth-[A-Za-z0-9]")
+        self.assertIn("sudah kami buramkan", self.html)
+
+    def test_cover_used_as_thumbnail_and_og_image(self):
+        self.assertIn(LINUX_COVER, [resolve(LINUX_PAGE, i["src"])[0] for i in self.page.imgs])
+        self.assertEqual(self.meta("og:image"), [SITE_URL + LINUX_COVER])
+        self.assertEqual(self.meta("og:url"), [SITE_URL + "panduan/linux-codespaces-tailscale/"])
+        self.assertEqual(image_size(ROOT / LINUX_COVER), (1200, 675))
+        for page in ("index.html", GUIDE_HUB):
+            with self.subTest(page=page):
+                self.assertIn(LINUX_COVER, [resolve(page, i["src"])[0] for i in parse(page).imgs])
+                self.assertIn(LINUX_PAGE, [resolve(page, h)[0] for _, _, h in parse(page).links])
+
+    def test_service_links_open_safely(self):
+        external = [a for t, a in self.page.tags if t == "a" and a.get("href") in LINUX_SERVICE_URLS]
+        self.assertEqual({a["href"] for a in external}, LINUX_SERVICE_URLS)
+        for a in external:
+            with self.subTest(href=a["href"]):
+                self.assertEqual((a.get("target"), a.get("rel")), ("_blank", "noopener"))
+
+    def test_safety_and_cost_warnings_kept(self):
+        for phrase in ("dapat menimbulkan biaya", "bukan <em>API access token</em>", "Revoke",
+                       "Tags harus mati", "Stop codespace", "Ketentuan GitHub membatasi"):
+            with self.subTest(phrase=phrase):
+                self.assertIn(phrase, self.html)
+        self.assertEqual(self.html.count('class="callout warn"'), 4)
+
+
 class LightboxTests(unittest.TestCase):
-    GUIDES = ("panduan/transfer-konten-google/index.html", REMOTION_PAGE, HERMES_PAGE, WINLAB_PAGE)
+    GUIDES = ("panduan/transfer-konten-google/index.html", REMOTION_PAGE, HERMES_PAGE, WINLAB_PAGE, LINUX_PAGE)
 
     def test_script_only_on_pages_with_screenshots(self):
         for rel in PAGES:

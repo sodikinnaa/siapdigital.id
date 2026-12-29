@@ -312,6 +312,23 @@ code {
 }
 .code-block code { background: none; border: 0; padding: 0; color: inherit; font-size: inherit; overflow-wrap: normal; white-space: pre; }
 
+/* Tombol salin (copy.js) */
+.code-copy { margin: 0 0 .75rem; border-radius: 12px; overflow: hidden; background: var(--navy-900); }
+.code-copy .code-block { margin: 0; border-radius: 0; }
+.code-copy-bar {
+  display: flex; align-items: center; justify-content: space-between; gap: .75rem; padding: .4rem .4rem .4rem 1rem;
+  background: var(--navy-800); color: #c9d1e2; font-size: .85rem;
+}
+.code-copy-bar span { min-width: 0; overflow-wrap: anywhere; }
+.copy-btn {
+  flex: none; min-height: 36px; padding: .3rem .85rem; border: 0; border-radius: 8px; cursor: pointer;
+  background: #8fd8cf; color: var(--navy-900); font: 700 .85rem/1.2 var(--font);
+}
+.copy-btn:hover { background: #fff; }
+.code-copy :focus-visible { outline-color: #fff; outline-offset: -3px; }
+.copy-btn-inline { min-height: 28px; margin: 0 .15rem 0 .35rem; padding: .15rem .6rem; background: var(--teal-700); color: #fff; font-size: .8rem; }
+.copy-btn-inline:hover { background: var(--navy-800); }
+
 /* Kebutuhan tutorial: lima kolom muat dalam satu baris di desktop */
 .principles.requirements { grid-template-columns: repeat(auto-fit, minmax(min(11.5rem, 100%), 1fr)); }
 
@@ -627,7 +644,7 @@ body .site-footer { padding-bottom: 7rem; }
   @page { margin: 2cm; }
   html { scroll-padding-top: 0; }
   body { background: #fff; color: #000; font-size: 11pt; line-height: 1.5; }
-  .skip-link, .site-header, .nav-toggle, .site-footer, .toc, .btn-row, .tester-form, .promo-dialog, #gemini-pro, .wa-float, .back-link { display: none !important; }
+  .skip-link, .site-header, .nav-toggle, .site-footer, .toc, .btn-row, .tester-form, .promo-dialog, #gemini-pro, .wa-float, .back-link, .copy-btn { display: none !important; }
   .doc { padding: 0; }
   .narrow, .container { width: auto; }
   h1, h2, h3, .eyebrow, .meta, .lead, .card p, .facts dt, .facts dd, th, a { color: #000 !important; }

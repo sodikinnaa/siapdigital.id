@@ -1,0 +1,513 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Belajar Linux Tanpa Install VM: Codespaces + Tailscale — Siap Digital</title>
+  <meta name="description" content="Tutorial belajar Linux tanpa install VM: nyalakan Ubuntu di GitHub Codespaces, hubungkan dengan Tailscale, lalu latihan perintah Linux dari laptop atau HP lewat SSH.">
+  <meta name="theme-color" content="#0f1b33">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Siap Digital">
+  <meta property="og:locale" content="id_ID">
+  <meta property="og:title" content="Belajar Linux Tanpa Install VM: Codespaces + Tailscale">
+  <meta property="og:description" content="Nyalakan Ubuntu di GitHub Codespaces, hubungkan dengan Tailscale, lalu latihan perintah Linux dari laptop atau HP lewat SSH.">
+  <meta property="og:url" content="https://siapdigital.id/panduan/linux-codespaces-tailscale/">
+  <meta property="og:image" content="https://siapdigital.id/assets/img/panduan/linux-codespaces-tailscale/sampul-linux-codespaces-tailscale.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="675">
+  <meta property="og:image:alt" content="Sampul tutorial belajar Linux: terminal Ubuntu di GitHub Codespaces yang dibuka lewat SSH">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Belajar Linux Tanpa Install VM: Codespaces + Tailscale">
+  <meta name="twitter:description" content="Nyalakan Ubuntu di GitHub Codespaces, hubungkan dengan Tailscale, lalu latihan perintah Linux dari laptop atau HP lewat SSH.">
+  <meta name="twitter:image" content="https://siapdigital.id/assets/img/panduan/linux-codespaces-tailscale/sampul-linux-codespaces-tailscale.jpg">
+  <link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../assets/css/style.css">
+  <script src="../../assets/js/main.js" defer></script>
+  <script src="../../assets/js/lightbox.js" defer></script>
+  <script src="../../assets/js/copy.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#konten">Lewati ke konten</a>
+
+  <header class="site-header">
+    <nav class="container nav" aria-label="Navigasi utama">
+      <a class="brand" href="../../"><span class="brand-mark" aria-hidden="true">S</span>Siap Digital</a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-links">Menu</button>
+      <ul class="nav-links" id="nav-links">
+        <li><a href="../../">Beranda</a></li>
+        <li><a href="../../apps/">Aplikasi</a></li>
+        <li><a href="../" aria-current="page">Panduan</a></li>
+        <li><a href="../../privacy/">Privasi</a></li>
+        <li><a href="../../terms/">Ketentuan</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main id="konten">
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <span class="eyebrow">Panduan · Linux</span>
+          <h1>Belajar Linux tanpa install VM.</h1>
+          <p class="lead">Nyalakan <strong>Ubuntu</strong> di <strong>GitHub Codespaces</strong>, hubungkan secara privat dengan <strong>Tailscale</strong>, lalu latihan perintah Linux dari laptop atau HP lewat <strong>SSH</strong>.</p>
+          <div class="btn-row">
+            <a class="btn btn-primary" href="#langkah-1">Mulai dari langkah 1</a>
+            <a class="btn btn-secondary" href="#latihan">Langsung ke latihan</a>
+          </div>
+        </div>
+        <aside class="hero-panel" aria-labelledby="ringkas-heading">
+          <h2 id="ringkas-heading">Sekilas</h2>
+          <ol>
+            <li>Level <strong>pemula</strong>, 16 langkah.</li>
+            <li>Hasil: komputer <strong>Ubuntu</strong> di cloud yang bisa dibuka dari laptop atau HP.</li>
+            <li>Akses privat lewat <strong>Tailscale</strong>, tanpa port publik.</li>
+            <li>Berjalan di <strong>GitHub Codespaces</strong> Anda; pemakaian mengurangi kuota akun GitHub.</li>
+          </ol>
+        </aside>
+      </div>
+      <figure class="container guide-cover">
+        <img src="../../assets/img/panduan/linux-codespaces-tailscale/sampul-linux-codespaces-tailscale.jpg" width="1200" height="675" alt="Sampul tutorial belajar Linux: terminal Ubuntu di GitHub Codespaces yang dibuka lewat SSH" fetchpriority="high" decoding="async">
+      </figure>
+    </section>
+
+    <section class="section section-alt" id="alur" aria-labelledby="alur-heading">
+      <div class="container">
+        <div class="section-head">
+          <h2 id="alur-heading">Alur</h2>
+          <p>Penyiapan cukup sekali. Berikutnya tinggal menyalakan codespace.</p>
+        </div>
+        <ol class="flow">
+          <li>
+            <span class="flow-label">01 · Kode</span>
+            <h3>Repository</h3>
+            <p>Dua file pengaturan di GitHub</p>
+          </li>
+          <li>
+            <span class="flow-label">02 · Kunci</span>
+            <h3>Tailscale</h3>
+            <p>Auth key yang disimpan sebagai secret</p>
+          </li>
+          <li>
+            <span class="flow-label">03 · Mesin</span>
+            <h3>Codespaces</h3>
+            <p>Ubuntu siap pakai di cloud</p>
+          </li>
+          <li>
+            <span class="flow-label">04 · Belajar</span>
+            <h3>SSH</h3>
+            <p>Masuk dari laptop atau HP</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="section" id="persiapan" aria-labelledby="persiapan-heading">
+      <div class="container">
+        <div class="section-head">
+          <h2 id="persiapan-heading">Yang perlu disiapkan</h2>
+          <p>Siapkan akun dan aplikasi berikut sebelum mulai.</p>
+        </div>
+        <ul class="principles requirements">
+          <li>
+            <h3><a href="https://github.com/" target="_blank" rel="noopener">Akun GitHub</a></h3>
+            <p>Untuk menyimpan kode dan menjalankan Linux di Codespaces.</p>
+          </li>
+          <li>
+            <h3><a href="https://login.tailscale.com/" target="_blank" rel="noopener">Akun Tailscale</a></h3>
+            <p>Untuk jaringan privat antara codespace dan perangkat Anda.</p>
+          </li>
+          <li>
+            <h3><a href="https://tailscale.com/download" target="_blank" rel="noopener">Aplikasi Tailscale</a></h3>
+            <p>Pasang di laptop atau HP yang dipakai untuk masuk, lalu login dengan akun yang sama.</p>
+          </li>
+          <li>
+            <h3>Aplikasi terminal</h3>
+            <p>PowerShell atau Terminal di laptop, atau aplikasi SSH di HP. Terminal di browser juga bisa dipakai.</p>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="section section-alt" id="daftar-isi" aria-labelledby="daftar-isi-heading">
+      <div class="container">
+        <div class="section-head">
+          <h2 id="daftar-isi-heading">Daftar isi</h2>
+          <p>Auth key dan nama akun di tangkapan layar sudah kami buramkan.</p>
+        </div>
+        <ol class="guide-toc">
+          <li><a href="#repository"><span class="toc-part">Bagian 1</span><span class="toc-title">Siapkan repository</span><span class="toc-steps">Langkah 1–3</span></a></li>
+          <li><a href="#auth-key"><span class="toc-part">Bagian 2</span><span class="toc-title">Buat auth key Tailscale</span><span class="toc-steps">Langkah 4–6</span></a></li>
+          <li><a href="#secret"><span class="toc-part">Bagian 3</span><span class="toc-title">Simpan kunci di GitHub</span><span class="toc-steps">Langkah 7</span></a></li>
+          <li><a href="#nyalakan"><span class="toc-part">Bagian 4</span><span class="toc-title">Nyalakan Linux</span><span class="toc-steps">Langkah 8–9</span></a></li>
+          <li><a href="#ssh"><span class="toc-part">Bagian 5</span><span class="toc-title">Masuk dari laptop atau HP</span><span class="toc-steps">Langkah 10–11</span></a></li>
+          <li><a href="#latihan"><span class="toc-part">Bagian 6</span><span class="toc-title">Latihan perintah Linux</span><span class="toc-steps">Langkah 12–15</span></a></li>
+          <li><a href="#matikan"><span class="toc-part">Bagian 7</span><span class="toc-title">Matikan setelah selesai</span><span class="toc-steps">Langkah 16</span></a></li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="section" id="repository" aria-labelledby="repository-heading">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">Bagian 1 · Langkah 1–3</span>
+          <h2 id="repository-heading">Siapkan repository</h2>
+          <p>Dua file kecil memberi tahu GitHub cara menyiapkan Linux dan menyambungkannya ke Tailscale.</p>
+        </div>
+
+        <ol class="guide-steps" start="1">
+          <li class="guide-step guide-step-text" id="langkah-1">
+            <div class="guide-text">
+              <span class="step-no" aria-hidden="true">1</span>
+              <h3>Buat repository baru</h3>
+              <p>Buka <a href="https://github.com/new" target="_blank" rel="noopener">github.com/new</a>. Isi nama <code data-copy>belajar-linux</code>, pilih <strong>Private</strong>, aktifkan <strong>Add README</strong>, lalu klik <strong>Create repository</strong>.</p>
+            </div>
+          </li>
+          <li class="guide-step guide-step-text" id="langkah-2">
+            <div class="guide-text">
+              <span class="step-no" aria-hidden="true">2</span>
+              <h3>Tambahkan file devcontainer.json</h3>
+              <p>Klik <strong>Add file</strong> → <strong>Create new file</strong>. Isi nama file <code data-copy>.devcontainer/devcontainer.json</code>; tanda garis miring otomatis membuat folder. Tempel isi berikut, lalu klik <strong>Commit changes</strong>.</p>
+              <pre class="code-block" data-copy=".devcontainer/devcontainer.json"><code>{
+  "name": "Belajar Linux + Tailscale",
+  "image": "mcr.microsoft.com/devcontainers/base:ubuntu",
+  "runArgs": ["--device=/dev/net/tun"],
+  "features": {
+    "ghcr.io/tailscale/codespace/tailscale": {}
+  },
+  "postStartCommand": "bash .devcontainer/hubungkan.sh"
+}</code></pre>
+            </div>
+          </li>
+          <li class="guide-step guide-step-text" id="langkah-3">
+            <div class="guide-text">
+              <span class="step-no" aria-hidden="true">3</span>
+              <h3>Tambahkan script penghubung</h3>
+              <p>Buat satu file lagi dengan nama <code data-copy>.devcontainer/hubungkan.sh</code>, tempel isi berikut, lalu <strong>Commit changes</strong>. Script ini menyalakan Tailscale SSH dan menampilkan alamat komputer Linux Anda.</p>
+              <pre class="code-block" data-copy=".devcontainer/hubungkan.sh"><code>#!/bin/bash
+# Menghubungkan codespace ini ke Tailscale dan menyalakan Tailscale SSH.
+# Berjalan otomatis setiap codespace menyala. Jalankan ulang kapan saja:
+#   bash .devcontainer/hubungkan.sh
+
+NAMA="${TS_HOSTNAME:-belajar-linux}"
+
+status() {
+  tailscale status --json 2&gt;/dev/null |
+    sed -n 's/.*"BackendState": *"\([^"]*\)".*/\1/p' | head -n 1
+}
+
+# Beri waktu Tailscale untuk menyala.
+for i in $(seq 30); do
+  s="$(status)"
+  [ "$s" = "Running" ] &amp;&amp; break
+  [ "$s" = "NeedsLogin" ] &amp;&amp; [ "$i" -ge 5 ] &amp;&amp; break
+  sleep 1
+done
+
+# Belum login, tapi ada kunci: login otomatis.
+if [ "$(status)" = "NeedsLogin" ] &amp;&amp; [ -n "$TS_AUTH_KEY" ]; then
+  sudo tailscale up --reset --ssh --hostname="$NAMA" --timeout=30s --auth-key="$TS_AUTH_KEY"
+fi
+
+if [ "$(status)" != "Running" ]; then
+  echo "Belum terhubung ke Tailscale."
+  echo "Login lewat browser dengan perintah ini, lalu buka link yang muncul:"
+  echo "  sudo tailscale up --reset --ssh --hostname=$NAMA"
+  exit 0
+fi
+
+if ! sudo tailscale set --ssh --hostname="$NAMA"; then
+  echo "Terhubung ke Tailscale, tapi Tailscale SSH gagal dinyalakan."
+  exit 1
+fi
+
+echo "Terhubung ke Tailscale. Dari HP atau laptop di tailnet yang sama:"
+echo "  ssh $(whoami)@$(tailscale ip -4)"</code></pre>
+            </div>
+          </li>
+        </ol>
+        <a class="back-link" href="#daftar-isi">↑ Kembali ke daftar isi</a>
+      </div>
+    </section>
+    <section class="section section-alt" id="auth-key" aria-labelledby="auth-key-heading">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">Bagian 2 · Langkah 4–6</span>
+          <h2 id="auth-key-heading">Buat auth key Tailscale</h2>
+          <p>Auth key membuat codespace masuk ke jaringan Tailscale Anda tanpa login manual.</p>
+        </div>
+
+        <ol class="guide-steps" start="4">
+          <li class="guide-step" id="langkah-4">
+            <div class="guide-text">
+              <span class="step-no" aria-hidden="true">4</span>
+              <h3>Klik Generate auth key</h3>
+              <p>Buka <a href="https://login.tailscale.com/admin/settings/keys" target="_blank" rel="noopener">halaman Keys di Tailscale</a>. Pada bagian <strong>Auth keys</strong>, klik <strong>Generate auth key…</strong></p>
+              <div class="callout"><p><strong>Tips:</strong> Yang dibutuhkan adalah <strong>auth key</strong> (diawali <code>tskey-auth-</code>), bukan <em>API access token</em>.</p></div>
+            </div>
+            <figure class="guide-shot">
+              <a href="../../assets/img/panduan/windows-cloud-lab/10-tailscale-keys.webp"><img src="../../assets/img/panduan/windows-cloud-lab/10-tailscale-keys.webp" width="1400" height="763" alt="Tailscale: Halaman Keys di konsol Tailscale" loading="lazy" decoding="async"></a>
+              <figcaption>Halaman Keys di konsol Tailscale</figcaption>
+            </figure>
+          </li>
+          <li class="guide-step guide-step-text" id="langkah-5">
+            <div class="guide-text">
+              <span class="step-no" aria-hidden="true">5</span>
+              <h3>Atur auth key</h3>
+              <p>Isi <strong>Description</strong>, misalnya <code data-copy>belajar-linux</code>, dan masa berlaku pendek, misalnya 7 hari. Biarkan <strong>Reusable</strong>, <strong>Ephemeral</strong>, dan <strong>Tags</strong> mati, lalu klik <strong>Generate key</strong>.</p>
+              <div class="callout"><p><strong>Tips:</strong> Tags harus mati karena aturan SSH bawaan Tailscale hanya mengizinkan Anda masuk ke perangkat milik sendiri, bukan perangkat bertag.</p></div>
+            </div>
+          </li>
+          <li class="guide-step" id="langkah-6">
+            <div class="guide-text">
+              <span class="step-no" aria-hidden="true">6</span>
+              <h3>Salin auth key</h3>
+              <p>Klik ikon salin. Kunci ini hanya tampil sekali.</p>
+              <div class="callout warn"><p><strong>Perhatian:</strong> Auth key sama rahasianya dengan kata sandi. Jangan tulis di file repository, jangan kirim ke siapa pun, dan jangan tampilkan di video. Jika bocor, klik <strong>Revoke</strong> dan buat kunci baru.</p></div>
+            </div>
+            <figure class="guide-shot">
+              <a href="../../assets/img/panduan/windows-cloud-lab/12-tailscale-auth-key-salin.webp"><img src="../../assets/img/panduan/windows-cloud-lab/12-tailscale-auth-key-salin.webp" width="1400" height="763" alt="Tailscale: Auth key baru (diburamkan)" loading="lazy" decoding="async"></a>
+              <figcaption>Auth key baru (diburamkan)</figcaption>
+            </figure>
+          </li>
+        </ol>
+        <a class="back-link" href="#daftar-isi">↑ Kembali ke daftar isi</a>
+      </div>
+    </section>
+    <section class="section" id="secret" aria-labelledby="secret-heading">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">Bagian 3 · Langkah 7</span>
+          <h2 id="secret-heading">Simpan kunci di GitHub</h2>
+          <p>Secret Codespaces menyimpan auth key di luar kode Anda.</p>
+        </div>
+
+        <ol class="guide-steps" start="7">
+          <li class="guide-step guide-step-text" id="langkah-7">
+            <div class="guide-text">
+              <span class="step-no" aria-hidden="true">7</span>
+              <h3>Buat secret TS_AUTH_KEY</h3>
+              <p>Buka <a href="https://github.com/settings/codespaces" target="_blank" rel="noopener">pengaturan Codespaces</a>, lalu klik <strong>New secret</strong>. Isi nama <code data-copy>TS_AUTH_KEY</code> dan tempel auth key sebagai nilainya. Di <strong>Repository access</strong>, pilih <code>belajar-linux</code>, lalu simpan.</p>
+              <div class="callout"><p><strong>Tips:</strong> Nama secret harus persis <code>TS_AUTH_KEY</code> karena nama itulah yang dibaca Tailscale.</p></div>
+            </div>
+          </li>
+        </ol>
+        <a class="back-link" href="#daftar-isi">↑ Kembali ke daftar isi</a>
+      </div>
+    </section>
+    <section class="section section-alt" id="nyalakan" aria-labelledby="nyalakan-heading">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">Bagian 4 · Langkah 8–9</span>
+          <h2 id="nyalakan-heading">Nyalakan Linux</h2>
+          <p>GitHub menyiapkan Ubuntu dan memasang Tailscale secara otomatis.</p>
+        </div>
+
+        <ol class="guide-steps" start="8">
+          <li class="guide-step guide-step-text" id="langkah-8">
+            <div class="guide-text">
+              <span class="step-no" aria-hidden="true">8</span>
+              <h3>Buat codespace</h3>
+              <p>Di halaman repository, klik <strong>Code</strong> → tab <strong>Codespaces</strong> → <strong>Create codespace on main</strong>. Tunggu sampai editor dan terminal muncul di browser.</p>
+              <div class="callout warn"><p><strong>Perhatian:</strong> Pemakaian codespace mengurangi kuota akun GitHub Anda dan dapat menimbulkan biaya bila melewati kuota.</p></div>
+            </div>
+          </li>
+          <li class="guide-step guide-step-text" id="langkah-9">
+            <div class="guide-text">
+              <span class="step-no" aria-hidden="true">9</span>
+              <h3>Lihat alamat SSH</h3>
+              <p>Di terminal codespace, jalankan:</p>
+              <pre class="code-block" data-copy="Terminal"><code>bash .devcontainer/hubungkan.sh</code></pre>
+              <p>Hasilnya kira-kira seperti ini, dengan angka milik Anda sendiri:</p>
+              <pre class="code-block"><code>Terhubung ke Tailscale. Dari HP atau laptop di tailnet yang sama:
+  ssh vscode@100.x.y.z</code></pre>
+            </div>
+          </li>
+        </ol>
+        <a class="back-link" href="#daftar-isi">↑ Kembali ke daftar isi</a>
+      </div>
+    </section>
+    <section class="section" id="ssh" aria-labelledby="ssh-heading">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">Bagian 5 · Langkah 10–11</span>
+          <h2 id="ssh-heading">Masuk dari laptop atau HP</h2>
+          <p>Komputer Linux Anda kini bisa dibuka dari terminal mana pun di jaringan Tailscale Anda.</p>
+        </div>
+
+        <ol class="guide-steps" start="10">
+          <li class="guide-step guide-step-text" id="langkah-10">
+            <div class="guide-text">
+              <span class="step-no" aria-hidden="true">10</span>
+              <h3>Sambungkan perangkat ke Tailscale</h3>
+              <p>Buka aplikasi Tailscale di laptop atau HP, login dengan akun yang sama, lalu nyalakan koneksinya.</p>
+            </div>
+          </li>
+          <li class="guide-step guide-step-text" id="langkah-11">
+            <div class="guide-text">
+              <span class="step-no" aria-hidden="true">11</span>
+              <h3>Masuk lewat SSH</h3>
+              <p>Buka terminal (PowerShell di Windows, atau aplikasi SSH seperti Termux di Android), lalu jalankan perintah <code>ssh</code> yang tampil di langkah 9.</p>
+              <p>Kalau MagicDNS di Tailscale aktif, Anda juga bisa memakai nama komputernya:</p>
+              <pre class="code-block" data-copy="Terminal"><code>ssh vscode@belajar-linux</code></pre>
+              <p>Saat pertama kali masuk, Tailscale bisa menampilkan sebuah link untuk memastikan itu memang Anda. Buka link tersebut, login, lalu kembali ke terminal.</p>
+            </div>
+          </li>
+        </ol>
+        <a class="back-link" href="#daftar-isi">↑ Kembali ke daftar isi</a>
+      </div>
+    </section>
+    <section class="section section-alt" id="latihan" aria-labelledby="latihan-heading">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">Bagian 6 · Langkah 12–15</span>
+          <h2 id="latihan-heading">Latihan perintah Linux</h2>
+          <p>Ketik perintah satu per satu supaya cepat hafal, atau klik Salin untuk mencoba semuanya sekaligus. Baris yang diawali # adalah penjelasan dan aman ikut tersalin.</p>
+        </div>
+
+        <ol class="guide-steps" start="12">
+          <li class="guide-step guide-step-text" id="langkah-12">
+            <div class="guide-text">
+              <span class="step-no" aria-hidden="true">12</span>
+              <h3>Mengelola file dan folder</h3>
+              <pre class="code-block" data-copy="Terminal"><code># Buat folder bertingkat, lalu masuk ke dalamnya
+mkdir -p ~/latihan/catatan
+cd ~/latihan/catatan
+pwd
+
+# &gt; menulis file baru, &gt;&gt; menambah di baris bawah
+echo "Hari 1: belajar Linux" &gt; jurnal.txt
+echo "Hari 2: belajar file" &gt;&gt; jurnal.txt
+cat jurnal.txt
+
+# Salin, ganti nama, lalu hapus
+cp jurnal.txt cadangan.txt
+mv cadangan.txt jurnal-lama.txt
+ls -la
+rm jurnal-lama.txt
+ls</code></pre>
+              <div class="callout warn"><p><strong>Perhatian:</strong> <code>rm</code> langsung menghapus tanpa tempat sampah. Periksa nama filenya sebelum menekan Enter.</p></div>
+            </div>
+          </li>
+          <li class="guide-step guide-step-text" id="langkah-13">
+            <div class="guide-text">
+              <span class="step-no" aria-hidden="true">13</span>
+              <h3>Mencari dan menghitung teks</h3>
+              <p>Tanda <code>|</code> (pipe) meneruskan hasil satu perintah ke perintah berikutnya. Contoh ini membaca catatan pengunjung website.</p>
+              <pre class="code-block" data-copy="Terminal"><code>cd ~/latihan
+echo "10.0.0.1 /beranda 200" &gt; akses.log
+echo "10.0.0.2 /login 500" &gt;&gt; akses.log
+echo "10.0.0.1 /produk 200" &gt;&gt; akses.log
+echo "10.0.0.3 /login 500" &gt;&gt; akses.log
+
+# Tampilkan hanya baris yang error 500
+grep " 500$" akses.log
+
+# Siapa pengunjung paling sering?
+cut -d " " -f 1 akses.log | sort | uniq -c | sort -rn</code></pre>
+            </div>
+          </li>
+          <li class="guide-step guide-step-text" id="langkah-14">
+            <div class="guide-text">
+              <span class="step-no" aria-hidden="true">14</span>
+              <h3>Mengatur izin file</h3>
+              <p>Script baru belum boleh dijalankan sampai diberi izin <code>x</code> (execute).</p>
+              <pre class="code-block" data-copy="Terminal"><code>cd ~/latihan
+echo '#!/bin/bash' &gt; halo.sh
+echo 'echo "Script berhasil jalan!"' &gt;&gt; halo.sh
+
+# Ditolak: Permission denied
+./halo.sh
+
+# Beri izin, lalu coba lagi
+chmod +x halo.sh
+ls -l halo.sh
+./halo.sh
+
+# User biasa dibanding root
+whoami
+sudo whoami</code></pre>
+            </div>
+          </li>
+          <li class="guide-step guide-step-text" id="langkah-15">
+            <div class="guide-text">
+              <span class="step-no" aria-hidden="true">15</span>
+              <h3>Memasang aplikasi dan mengatur proses</h3>
+              <p>Pasang aplikasi dengan <code>apt</code>. Tanda <code>&amp;&amp;</code> menjalankan perintah berikutnya hanya jika yang sebelumnya berhasil.</p>
+              <pre class="code-block" data-copy="Terminal"><code>sudo apt-get update &amp;&amp; sudo apt-get install -y figlet &amp;&amp; figlet "LINUX"</code></pre>
+              <p>Setelah selesai, coba atur proses yang berjalan di belakang layar.</p>
+              <pre class="code-block" data-copy="Terminal"><code># Jalankan proses di belakang layar, lihat, lalu hentikan
+sleep 300 &amp;
+ps -p $!
+kill $!</code></pre>
+            </div>
+          </li>
+        </ol>
+        <a class="back-link" href="#daftar-isi">↑ Kembali ke daftar isi</a>
+      </div>
+    </section>
+    <section class="section" id="matikan" aria-labelledby="matikan-heading">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">Bagian 7 · Langkah 16</span>
+          <h2 id="matikan-heading">Matikan setelah selesai</h2>
+          <p>File Anda tetap tersimpan saat codespace dimatikan.</p>
+        </div>
+
+        <ol class="guide-steps" start="16">
+          <li class="guide-step guide-step-text" id="langkah-16">
+            <div class="guide-text">
+              <span class="step-no" aria-hidden="true">16</span>
+              <h3>Hentikan codespace</h3>
+              <p>Buka <a href="https://github.com/codespaces" target="_blank" rel="noopener">daftar codespace</a>, klik menu <strong>…</strong> di samping codespace, lalu pilih <strong>Stop codespace</strong>. Untuk belajar lagi, nyalakan dari halaman yang sama; codespace tersambung kembali ke Tailscale dengan sendirinya.</p>
+              <div class="callout warn"><p><strong>Perhatian:</strong> Codespace yang tidak dipakai selama 30 hari dihapus otomatis. Simpan hasil penting ke repository dengan <strong>Commit</strong> dan <strong>Push</strong>.</p></div>
+            </div>
+          </li>
+        </ol>
+        <a class="back-link" href="#daftar-isi">↑ Kembali ke daftar isi</a>
+      </div>
+    </section>
+
+    <section class="section section-alt" id="tanya-jawab" aria-labelledby="faq-heading">
+      <div class="narrow">
+        <h2 id="faq-heading">Tanya jawab</h2>
+        <h3>Muncul pesan “Belum terhubung ke Tailscale”.</h3>
+        <p>Biasanya auth key salah, kedaluwarsa, sudah terpakai, atau secret dibuat setelah codespace menyala. Cara tercepat: jalankan perintah ini di terminal codespace, lalu buka link login yang muncul. Cara ini tidak memerlukan auth key.</p>
+        <pre class="code-block" data-copy="Terminal"><code>sudo tailscale up --reset --ssh --hostname=belajar-linux</code></pre>
+        <p>Setelah login, ulangi langkah 9.</p>
+        <h3>SSH ditolak atau tidak merespons.</h3>
+        <p>Pastikan codespace masih menyala, kedua perangkat memakai akun Tailscale yang sama, auth key dibuat tanpa Tags, dan aturan SSH di Tailscale belum diubah.</p>
+        <h3>Kenapa codespace mati saat saya masih belajar?</h3>
+        <p>Codespace berhenti setelah 30 menit tanpa aktivitas. Mengetik lewat SSH Tailscale mungkin tidak dihitung sebagai aktivitas. Nyalakan lagi dari daftar codespace; file Anda tetap ada.</p>
+        <h3>Apakah ini benar-benar gratis?</h3>
+        <p>Akun GitHub Free pribadi mendapat 120 core-hour per bulan, setara 60 jam untuk mesin 2-core, dan penyimpanan 15 GB per bulan. Angka ini dicek pada Desember 2026 dan bisa berubah. Matikan codespace bila tidak dipakai.</p>
+        <h3>Apa bedanya dengan VM?</h3>
+        <p>Codespace berjalan sebagai container. Perintah dasar, paket, izin, dan proses bisa dipelajari di sini, tetapi <code>systemctl</code>, pengaturan kernel, dan proses boot tetap memerlukan VM atau komputer Linux sungguhan.</p>
+        <h3>Bolehkah dipakai sebagai VPS?</h3>
+        <p>Tidak. Ketentuan GitHub membatasi Codespaces untuk mengembangkan dan menguji proyek di repository-nya, bukan untuk server produksi, menambang kripto, atau layanan yang dijual. Simpan script latihan Anda di repository ini.</p>
+        <h3>Bagaimana menghapus semuanya?</h3>
+        <p>Hapus codespace dari daftar codespace, hapus <code>belajar-linux</code> dari <a href="https://login.tailscale.com/admin/machines" target="_blank" rel="noopener">daftar mesin Tailscale</a>, lalu hapus secret <code>TS_AUTH_KEY</code> di GitHub. Codespace baru memerlukan auth key baru.</p>
+        <p class="step-note">Tampilan dan ketentuan tiap layanan bisa berubah sewaktu-waktu. Panduan ini ditulis pada Desember 2026.</p>
+      </div>
+    </section>
+  </main>
+
+  <a class="wa-float" href="https://wa.me/62895353557327?text=Halo%20Admin%20Siap%20Digital%2C%20saya%20ingin%20informasi%20lebih%20lanjut%20terkait%20website%20siapdigital.id." target="_blank" rel="noopener" aria-label="Chat WhatsApp Siap Digital untuk info website"><svg class="wa-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.1-1.2l-.5-.3Z"/></svg><span class="wa-float-text">Info website</span></a>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div>
+        <p><strong>Siap Digital</strong></p>
+        <p>Studio aplikasi edukasi berbahasa Indonesia.</p>
+      </div>
+      <ul class="footer-links">
+        <li><a href="../../apps/">Aplikasi</a></li>
+        <li><a href="../">Panduan</a></li>
+        <li><a href="../../privacy/">Kebijakan Privasi</a></li>
+        <li><a href="../../terms/">Ketentuan Layanan</a></li>
+        <li><a href="https://github.com/sodikinnaa/siapdigital.id/issues">Masukan</a></li>
+      </ul>
+    </div>
+  </footer>
+</body>
+</html>
