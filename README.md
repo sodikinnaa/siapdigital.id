@@ -16,6 +16,7 @@ Situs resmi Siap Digital: katalog aplikasi, informasi produk, panduan bergambar,
 - Generator prompt Claude: `panduan/remotion-reelforge/prompt-claude/`
 - Tutorial Hermes Agent (Codespace AI Lab → Tailscale → CLIProxyAPI → Hermes): `panduan/hermes-agent/`
 - Tutorial Windows Cloud Lab (Windows di Codespaces → browser / RDP di HP): `panduan/windows-cloud-lab/`
+- Tutorial belajar Linux tanpa VM (Codespaces → Tailscale → SSH): `panduan/linux-codespaces-tailscale/`
 
 Website: https://sodikinnaa.github.io/siapdigital.id/
 
