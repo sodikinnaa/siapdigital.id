@@ -797,7 +797,7 @@ class LinuxTutorialTests(unittest.TestCase):
         self.page = parse(LINUX_PAGE)
         self.html = (ROOT / LINUX_PAGE).read_text(encoding="utf-8")
         self.code = [html_unescape(c) for c in
-                     re.findall(r'<pre class="code-block"><code>(.*?)</code></pre>', self.html, re.S)]
+                     re.findall(r'<pre class="code-block"[^>]*><code>(.*?)</code></pre>', self.html, re.S)]
 
     def meta(self, key):
         return [a.get("content") for t, a in self.page.tags
@@ -820,7 +820,7 @@ class LinuxTutorialTests(unittest.TestCase):
         self.assertEqual(config["postStartCommand"], "bash .devcontainer/hubungkan.sh")
         for path in (".devcontainer/devcontainer.json", ".devcontainer/hubungkan.sh"):
             with self.subTest(path=path):
-                self.assertIn(f"<code>{path}</code>", self.html)
+                self.assertIn(f"<code data-copy>{path}</code>", self.html)
         # Nama secret di langkah harus sama dengan yang dibaca script.
         self.assertIn("<code>TS_AUTH_KEY</code>", self.html)
         self.assertIn("$TS_AUTH_KEY", self.code[1])
@@ -830,10 +830,31 @@ class LinuxTutorialTests(unittest.TestCase):
         # Di Windows, "bash" bisa berarti peluncur WSL.
         if not bash or os.name == "nt":
             self.skipTest("bash tidak tersedia")
-        for i in (1, 2, 4, 5, 6, 7):
+        for i in (1, 2, 4, 5, 6, 7, 8, 9):
             with self.subTest(snippet=i):
                 r = subprocess.run([bash, "-n"], input=self.code[i], text=True, capture_output=True)
                 self.assertEqual(r.returncode, 0, r.stderr)
+
+    def test_everything_to_copy_has_a_copy_button(self):
+        self.assertTrue(any(s.endswith("copy.js") for s in self.page.scripts))
+        # Semua blok kode punya label tombol, kecuali contoh hasil yang tidak untuk disalin.
+        plain = re.findall(r'<pre class="code-block"><code>(.*?)</code>', self.html, re.S)
+        self.assertEqual(len(plain), 1)
+        self.assertIn("100.x.y.z", plain[0])
+        labels = [a["data-copy"] for t, a in self.page.tags if t == "pre" and "data-copy" in a]
+        self.assertEqual(len(labels), 9)
+        self.assertTrue(all(labels))
+        self.assertIn("<code data-copy>TS_AUTH_KEY</code>", self.html)
+
+    def test_copy_js_static_safety(self):
+        js = (ROOT / "assets/js/copy.js").read_text(encoding="utf-8")
+        # execCommand: cadangan saat situs dibuka lewat http:// (tanpa Clipboard API).
+        for need in ("isSecureContext", "execCommand", "aria-label", "role"):
+            with self.subTest(need=need):
+                self.assertIn(need, js)
+        for bad in ("innerHTML", "fetch(", "eval(", "localStorage"):
+            with self.subTest(bad=bad):
+                self.assertNotIn(bad, js)
 
     def test_no_secrets_or_personal_data_in_markup(self):
         self.assertEqual(set(re.findall(r"[\w.+-]+@[\w-]+\.[\w.]+", self.html)), {"vscode@100.x.y.z"})

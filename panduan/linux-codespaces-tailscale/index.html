@@ -25,6 +25,7 @@
   <link rel="stylesheet" href="../../assets/css/style.css">
   <script src="../../assets/js/main.js" defer></script>
   <script src="../../assets/js/lightbox.js" defer></script>
+  <script src="../../assets/js/copy.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#konten">Lewati ke konten</a>
@@ -159,15 +160,15 @@
             <div class="guide-text">
               <span class="step-no" aria-hidden="true">1</span>
               <h3>Buat repository baru</h3>
-              <p>Buka <a href="https://github.com/new" target="_blank" rel="noopener">github.com/new</a>. Isi nama <code>belajar-linux</code>, pilih <strong>Private</strong>, aktifkan <strong>Add README</strong>, lalu klik <strong>Create repository</strong>.</p>
+              <p>Buka <a href="https://github.com/new" target="_blank" rel="noopener">github.com/new</a>. Isi nama <code data-copy>belajar-linux</code>, pilih <strong>Private</strong>, aktifkan <strong>Add README</strong>, lalu klik <strong>Create repository</strong>.</p>
             </div>
           </li>
           <li class="guide-step guide-step-text" id="langkah-2">
             <div class="guide-text">
               <span class="step-no" aria-hidden="true">2</span>
               <h3>Tambahkan file devcontainer.json</h3>
-              <p>Klik <strong>Add file</strong> → <strong>Create new file</strong>. Ketik nama <code>.devcontainer/devcontainer.json</code>; tanda garis miring otomatis membuat folder. Tempel isi berikut, lalu klik <strong>Commit changes</strong>.</p>
-              <pre class="code-block"><code>{
+              <p>Klik <strong>Add file</strong> → <strong>Create new file</strong>. Isi nama file <code data-copy>.devcontainer/devcontainer.json</code>; tanda garis miring otomatis membuat folder. Tempel isi berikut, lalu klik <strong>Commit changes</strong>.</p>
+              <pre class="code-block" data-copy=".devcontainer/devcontainer.json"><code>{
   "name": "Belajar Linux + Tailscale",
   "image": "mcr.microsoft.com/devcontainers/base:ubuntu",
   "runArgs": ["--device=/dev/net/tun"],
@@ -182,8 +183,8 @@
             <div class="guide-text">
               <span class="step-no" aria-hidden="true">3</span>
               <h3>Tambahkan script penghubung</h3>
-              <p>Buat satu file lagi dengan nama <code>.devcontainer/hubungkan.sh</code>, tempel isi berikut, lalu <strong>Commit changes</strong>. Script ini menyalakan Tailscale SSH dan menampilkan alamat komputer Linux Anda.</p>
-              <pre class="code-block"><code>#!/bin/bash
+              <p>Buat satu file lagi dengan nama <code data-copy>.devcontainer/hubungkan.sh</code>, tempel isi berikut, lalu <strong>Commit changes</strong>. Script ini menyalakan Tailscale SSH dan menampilkan alamat komputer Linux Anda.</p>
+              <pre class="code-block" data-copy=".devcontainer/hubungkan.sh"><code>#!/bin/bash
 # Menghubungkan codespace ini ke Tailscale dan menyalakan Tailscale SSH.
 # Berjalan otomatis setiap codespace menyala. Jalankan ulang kapan saja:
 #   bash .devcontainer/hubungkan.sh
@@ -253,7 +254,7 @@ echo "  ssh $(whoami)@$(tailscale ip -4)"</code></pre>
             <div class="guide-text">
               <span class="step-no" aria-hidden="true">5</span>
               <h3>Atur auth key</h3>
-              <p>Isi <strong>Description</strong>, misalnya <code>belajar-linux</code>, dan masa berlaku pendek, misalnya 7 hari. Biarkan <strong>Reusable</strong>, <strong>Ephemeral</strong>, dan <strong>Tags</strong> mati, lalu klik <strong>Generate key</strong>.</p>
+              <p>Isi <strong>Description</strong>, misalnya <code data-copy>belajar-linux</code>, dan masa berlaku pendek, misalnya 7 hari. Biarkan <strong>Reusable</strong>, <strong>Ephemeral</strong>, dan <strong>Tags</strong> mati, lalu klik <strong>Generate key</strong>.</p>
               <div class="callout"><p><strong>Tips:</strong> Tags harus mati karena aturan SSH bawaan Tailscale hanya mengizinkan Anda masuk ke perangkat milik sendiri, bukan perangkat bertag.</p></div>
             </div>
           </li>
@@ -286,7 +287,7 @@ echo "  ssh $(whoami)@$(tailscale ip -4)"</code></pre>
             <div class="guide-text">
               <span class="step-no" aria-hidden="true">7</span>
               <h3>Buat secret TS_AUTH_KEY</h3>
-              <p>Buka <a href="https://github.com/settings/codespaces" target="_blank" rel="noopener">pengaturan Codespaces</a>, lalu klik <strong>New secret</strong>. Isi nama <code>TS_AUTH_KEY</code> dan tempel auth key sebagai nilainya. Di <strong>Repository access</strong>, pilih <code>belajar-linux</code>, lalu simpan.</p>
+              <p>Buka <a href="https://github.com/settings/codespaces" target="_blank" rel="noopener">pengaturan Codespaces</a>, lalu klik <strong>New secret</strong>. Isi nama <code data-copy>TS_AUTH_KEY</code> dan tempel auth key sebagai nilainya. Di <strong>Repository access</strong>, pilih <code>belajar-linux</code>, lalu simpan.</p>
               <div class="callout"><p><strong>Tips:</strong> Nama secret harus persis <code>TS_AUTH_KEY</code> karena nama itulah yang dibaca Tailscale.</p></div>
             </div>
           </li>
@@ -316,7 +317,7 @@ echo "  ssh $(whoami)@$(tailscale ip -4)"</code></pre>
               <span class="step-no" aria-hidden="true">9</span>
               <h3>Lihat alamat SSH</h3>
               <p>Di terminal codespace, jalankan:</p>
-              <pre class="code-block"><code>bash .devcontainer/hubungkan.sh</code></pre>
+              <pre class="code-block" data-copy="Terminal"><code>bash .devcontainer/hubungkan.sh</code></pre>
               <p>Hasilnya kira-kira seperti ini, dengan angka milik Anda sendiri:</p>
               <pre class="code-block"><code>Terhubung ke Tailscale. Dari HP atau laptop di tailnet yang sama:
   ssh vscode@100.x.y.z</code></pre>
@@ -347,6 +348,8 @@ echo "  ssh $(whoami)@$(tailscale ip -4)"</code></pre>
               <span class="step-no" aria-hidden="true">11</span>
               <h3>Masuk lewat SSH</h3>
               <p>Buka terminal (PowerShell di Windows, atau aplikasi SSH seperti Termux di Android), lalu jalankan perintah <code>ssh</code> yang tampil di langkah 9.</p>
+              <p>Kalau MagicDNS di Tailscale aktif, Anda juga bisa memakai nama komputernya:</p>
+              <pre class="code-block" data-copy="Terminal"><code>ssh vscode@belajar-linux</code></pre>
               <p>Saat pertama kali masuk, Tailscale bisa menampilkan sebuah link untuk memastikan itu memang Anda. Buka link tersebut, login, lalu kembali ke terminal.</p>
             </div>
           </li>
@@ -359,7 +362,7 @@ echo "  ssh $(whoami)@$(tailscale ip -4)"</code></pre>
         <div class="section-head">
           <span class="eyebrow">Bagian 6 · Langkah 12–15</span>
           <h2 id="latihan-heading">Latihan perintah Linux</h2>
-          <p>Ketik perintah satu per satu, lewat SSH atau terminal di browser. Baris yang diawali # adalah penjelasan dan tidak perlu diketik.</p>
+          <p>Ketik perintah satu per satu supaya cepat hafal, atau klik Salin untuk mencoba semuanya sekaligus. Baris yang diawali # adalah penjelasan dan aman ikut tersalin.</p>
         </div>
 
         <ol class="guide-steps" start="12">
@@ -367,7 +370,7 @@ echo "  ssh $(whoami)@$(tailscale ip -4)"</code></pre>
             <div class="guide-text">
               <span class="step-no" aria-hidden="true">12</span>
               <h3>Mengelola file dan folder</h3>
-              <pre class="code-block"><code># Buat folder bertingkat, lalu masuk ke dalamnya
+              <pre class="code-block" data-copy="Terminal"><code># Buat folder bertingkat, lalu masuk ke dalamnya
 mkdir -p ~/latihan/catatan
 cd ~/latihan/catatan
 pwd
@@ -391,7 +394,7 @@ ls</code></pre>
               <span class="step-no" aria-hidden="true">13</span>
               <h3>Mencari dan menghitung teks</h3>
               <p>Tanda <code>|</code> (pipe) meneruskan hasil satu perintah ke perintah berikutnya. Contoh ini membaca catatan pengunjung website.</p>
-              <pre class="code-block"><code>cd ~/latihan
+              <pre class="code-block" data-copy="Terminal"><code>cd ~/latihan
 echo "10.0.0.1 /beranda 200" &gt; akses.log
 echo "10.0.0.2 /login 500" &gt;&gt; akses.log
 echo "10.0.0.1 /produk 200" &gt;&gt; akses.log
@@ -409,7 +412,7 @@ cut -d " " -f 1 akses.log | sort | uniq -c | sort -rn</code></pre>
               <span class="step-no" aria-hidden="true">14</span>
               <h3>Mengatur izin file</h3>
               <p>Script baru belum boleh dijalankan sampai diberi izin <code>x</code> (execute).</p>
-              <pre class="code-block"><code>cd ~/latihan
+              <pre class="code-block" data-copy="Terminal"><code>cd ~/latihan
 echo '#!/bin/bash' &gt; halo.sh
 echo 'echo "Script berhasil jalan!"' &gt;&gt; halo.sh
 
@@ -430,7 +433,7 @@ sudo whoami</code></pre>
             <div class="guide-text">
               <span class="step-no" aria-hidden="true">15</span>
               <h3>Memasang aplikasi dan mengatur proses</h3>
-              <pre class="code-block"><code># Pasang aplikasi dengan apt
+              <pre class="code-block" data-copy="Terminal"><code># Pasang aplikasi dengan apt
 sudo apt-get update
 sudo apt-get install -y figlet
 figlet "LINUX"
@@ -471,7 +474,9 @@ kill $!</code></pre>
       <div class="narrow">
         <h2 id="faq-heading">Tanya jawab</h2>
         <h3>Muncul pesan “Belum terhubung ke Tailscale”.</h3>
-        <p>Biasanya auth key salah, kedaluwarsa, sudah terpakai, atau secret dibuat setelah codespace menyala. Cara tercepat: jalankan perintah <code>sudo tailscale up</code> yang ditampilkan script, lalu buka link login yang muncul. Cara ini tidak memerlukan auth key.</p>
+        <p>Biasanya auth key salah, kedaluwarsa, sudah terpakai, atau secret dibuat setelah codespace menyala. Cara tercepat: jalankan perintah ini di terminal codespace, lalu buka link login yang muncul. Cara ini tidak memerlukan auth key.</p>
+        <pre class="code-block" data-copy="Terminal"><code>sudo tailscale up --reset --ssh --hostname=belajar-linux</code></pre>
+        <p>Setelah login, ulangi langkah 9.</p>
         <h3>SSH ditolak atau tidak merespons.</h3>
         <p>Pastikan codespace masih menyala, kedua perangkat memakai akun Tailscale yang sama, auth key dibuat tanpa Tags, dan aturan SSH di Tailscale belum diubah.</p>
         <h3>Kenapa codespace mati saat saya masih belajar?</h3>
